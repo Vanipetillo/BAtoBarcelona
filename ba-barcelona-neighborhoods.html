@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buenos Aires × Barcelona — Neighbourhood Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f2eb;
+    --card: #fffef9;
+    --border: rgba(0,0,0,0.1);
+    --text: #1a1814;
+    --muted: #7a7568;
+    --hint: #b0a898;
+    --accent-ar: #4a90d9;
+    --accent-es: #c0392b;
+    --tag-life-bg: #e8f5e9; --tag-life: #2e7d32;
+    --tag-cult-bg: #e3f2fd; --tag-cult: #1565c0;
+    --tag-food-bg: #fff8e1; --tag-food: #f57f17;
+    --tag-green-bg: #f1f8e9; --tag-green: #558b2f;
+    --tag-night-bg: #fce4ec; --tag-night: #c62828;
+    --tag-lux-bg: #ede7f6; --tag-lux: #4527a0;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  header {
+    padding: 4rem 2rem 2.5rem;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .eyebrow::after {
+    content: '';
+    flex: 1;
+    height: 0.5px;
+    background: var(--border);
+    max-width: 80px;
+  }
+
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 1rem;
+  }
+  h1 em { font-style: italic; color: var(--muted); }
+
+  .subtitle {
+    font-size: 15px;
+    color: var(--muted);
+    max-width: 520px;
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  .divider-line {
+    max-width: 960px;
+    margin: 0 auto;
+    height: 0.5px;
+    background: var(--border);
+  }
+
+  .filter-section {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .filter-label {
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--hint);
+    white-space: nowrap;
+  }
+
+  .chip {
+    cursor: pointer;
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    padding: 5px 14px;
+    border-radius: 999px;
+    border: 0.5px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    transition: all .15s;
+    white-space: nowrap;
+  }
+  .chip:hover { border-color: var(--text); color: var(--text); }
+  .chip.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 2rem 4rem;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 0.5px solid var(--border);
+    border-radius: 14px;
+    padding: 1.2rem 1.3rem;
+    transition: opacity .2s, transform .2s, box-shadow .2s;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
+  .card.faded { opacity: .25; pointer-events: none; }
+
+  .card-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+  .flags { display: flex; gap: 3px; padding-top: 2px; }
+  .flag { font-size: 18px; line-height: 1; }
+  .names { flex: 1; }
+  .ba-name { font-size: 15px; font-weight: 500; color: var(--text); line-height: 1.3; }
+  .bcn-ref { font-size: 11px; color: var(--hint); margin-top: 3px; font-weight: 300; }
+  .bcn-ref strong { color: var(--muted); font-weight: 500; }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+  .tag {
+    font-size: 11px; padding: 2px 9px; border-radius: 999px; font-weight: 400;
+  }
+  .tag.vida  { background: var(--tag-life-bg);  color: var(--tag-life); }
+  .tag.cult  { background: var(--tag-cult-bg);  color: var(--tag-cult); }
+  .tag.food  { background: var(--tag-food-bg);  color: var(--tag-food); }
+  .tag.green { background: var(--tag-green-bg); color: var(--tag-green); }
+  .tag.night { background: var(--tag-night-bg); color: var(--tag-night); }
+  .tag.lux   { background: var(--tag-lux-bg);   color: var(--tag-lux); }
+
+  .desc {
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.65;
+    margin-bottom: 12px;
+    font-weight: 300;
+  }
+
+  .card-footer { border-top: 0.5px solid var(--border); padding-top: 10px; }
+
+  .match-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .match-bar {
+    flex: 1; height: 2px; border-radius: 2px;
+    background: rgba(0,0,0,0.08); overflow: hidden;
+  }
+  .match-fill { height: 100%; border-radius: 2px; background: var(--text); }
+  .match-pct { font-size: 11px; color: var(--hint); white-space: nowrap; }
+
+  .meta-row { display: flex; align-items: center; justify-content: space-between; }
+  .budget { font-size: 11px; color: var(--hint); border: 0.5px solid var(--border); border-radius: 999px; padding: 2px 9px; }
+  .tip { font-size: 11px; color: var(--hint); font-style: italic; line-height: 1.5; margin-top: 6px; }
+
+  footer {
+    text-align: center;
+    padding: 2rem;
+    font-size: 12px;
+    color: var(--hint);
+    border-top: 0.5px solid var(--border);
+  }
+
+  @media (max-width: 600px) {
+    header { padding: 2.5rem 1.25rem 2rem; }
+    .filter-section, main { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .cards { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Neighbourhood guide</div>
+  <h1>Buenos Aires<br><em>for Barcelona people</em></h1>
+  <p class="subtitle">If you know Barcelona, you already know more about Buenos Aires than you think. Filter by your favourite barrio to find your porteño match.</p>
+</header>
+
+<div class="divider-line"></div>
+
+<div class="filter-section">
+  <span class="filter-label">I loved</span>
+  <div id="filters"></div>
+</div>
+
+<div class="divider-line"></div>
+
+<main>
+  <div style="height: 1.5rem"></div>
+  <div class="cards" id="cards"></div>
+</main>
+
+<footer>Made with Claude · Buenos Aires × Barcelona</footer>
+
+<script>
+const data = [
+  {
+    ba: "Palermo Soho / Hollywood",
+    bcn: "Gràcia",
+    vibe: "The trendy, bohemian neighbourhood. Tree-lined streets, terraces, markets and a young crowd. Specialty coffee shops, galleries and independent design stores.",
+    match: 95,
+    tags: [["vida","Lifestyle"],["food","Food & drink"],["cult","Culture"]],
+    budget: "€€–€€€",
+    tip: "💡 Look for the squares: Armenia, Cortázar and Palermo are the equivalent of Gràcia's plazas.",
+    filter: ["gracia","eixample","raval"]
+  },
+  {
+    ba: "San Telmo",
+    bcn: "El Born / Gòtic",
+    vibe: "The historic quarter with cobblestone streets, antiques, art and tango. Same energy as the Barri Gòtic but more relaxed and distinctly Argentine.",
+    match: 90,
+    tags: [["cult","History"],["night","Nightlife"],["food","Food & drink"]],
+    budget: "€–€€",
+    tip: "💡 Mercado de San Telmo is the sibling of Mercat de Santa Caterina.",
+    filter: ["born","gotic","raval"]
+  },
+  {
+    ba: "Recoleta",
+    bcn: "Eixample Dreta",
+    vibe: "Bourgeois elegance, Haussmann-style architecture, museums and upscale restaurants. The most European-feeling neighbourhood in Buenos Aires.",
+    match: 92,
+    tags: [["cult","Culture"],["lux","Luxury"]],
+    budget: "€€€",
+    tip: "💡 Recoleta Cemetery has the same monumental energy as the Quadrat d'Or.",
+    filter: ["eixample","sarria"]
+  },
+  {
+    ba: "Puerto Madero",
+    bcn: "Diagonal Mar / Poblenou",
+    vibe: "A revamped docklands turned upscale promenade. Modern architecture, five-star hotels and easy access to the river — Buenos Aires' waterfront showpiece.",
+    match: 82,
+    tags: [["food","Food & drink"],["green","Waterfront"]],
+    budget: "€€€€",
+    tip: "💡 Best spot to see the Río de la Plata, like the Vila Olímpica is to the sea.",
+    filter: ["poblenou","eixample"]
+  },
+  {
+    ba: "Belgrano",
+    bcn: "Sarrià-Sant Gervasi",
+    vibe: "Residential, family-friendly, quiet and green. Good schools, parks, a Chinatown and excellent restaurants — all without the tourist crowds of the centre.",
+    match: 88,
+    tags: [["vida","Family-friendly"],["green","Quiet & green"]],
+    budget: "€€",
+    tip: "💡 Parque Barrancas de Belgrano is reminiscent of the Turó Park.",
+    filter: ["sarria","eixample"]
+  },
+  {
+    ba: "Villa Crespo",
+    bcn: "Poblenou / Sant Antoni",
+    vibe: "The neighbourhood that's having its moment: artist studios, cool bars, murals and vintage shops. More authentic than Palermo and easier on the wallet.",
+    match: 87,
+    tags: [["vida","Trendy"],["cult","Culture"],["night","Nightlife"]],
+    budget: "€–€€",
+    tip: "💡 Mercado de Bonpland is the equivalent of Gràcia's Mercat de l'Abaceria.",
+    filter: ["raval","gracia","born"]
+  },
+  {
+    ba: "La Boca",
+    bcn: "Barceloneta",
+    vibe: "A colourful working-class port neighbourhood with history, street art and football. Caminito is touristy, but the real neighbourhood behind it is vibrant and authentic.",
+    match: 78,
+    tags: [["cult","History"],["night","Local vibe"]],
+    budget: "€",
+    tip: "💡 Avoid the tourist area after dark — same advice as certain alleyways in Barceloneta.",
+    filter: ["raval","born","gotic"]
+  },
+  {
+    ba: "Núñez / Saavedra",
+    bcn: "Horta-Guinardó",
+    vibe: "Quiet, residential areas with large parks and good river access. Far from the noise — ideal for living well without paying prime prices.",
+    match: 80,
+    tags: [["green","Green spaces"],["vida","Residential"]],
+    budget: "€–€€",
+    tip: "💡 Parque Saavedra is like a Parc del Laberint without the maze but with more greenery.",
+    filter: ["sarria","gracia"]
+  },
+];
+
+const filterDefs = [
+  { id:"all",      label:"All" },
+  { id:"gracia",   label:"Gràcia" },
+  { id:"eixample", label:"Eixample" },
+  { id:"born",     label:"El Born" },
+  { id:"gotic",    label:"Barri Gòtic" },
+  { id:"raval",    label:"El Raval" },
+  { id:"poblenou", label:"Poblenou" },
+  { id:"sarria",   label:"Sarrià" },
+];
+
+let active = "all";
+
+function render() {
+  document.getElementById("cards").innerHTML = data.map(d => {
+    const faded = active !== "all" && !d.filter.includes(active) ? "faded" : "";
+    return `<div class="card ${faded}">
+      <div class="card-head">
+        <div class="flags"><span class="flag">🇦🇷</span><span class="flag">🇪🇸</span></div>
+        <div class="names">
+          <div class="ba-name">${d.ba}</div>
+          <div class="bcn-ref">If you loved <strong>${d.bcn}</strong></div>
+        </div>
+      </div>
+      <div class="tags">${d.tags.map(([cls,lbl]) => `<span class="tag ${cls}">${lbl}</span>`).join("")}</div>
+      <p class="desc">${d.vibe}</p>
+      <div class="card-footer">
+        <div class="match-row">
+          <div class="match-bar"><div class="match-fill" style="width:${d.match}%"></div></div>
+          <span class="match-pct">${d.match}% match</span>
+        </div>
+        <div class="meta-row">
+          <span class="budget">${d.budget} · per night approx.</span>
+        </div>
+        <p class="tip">${d.tip}</p>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function buildFilters() {
+  document.getElementById("filters").innerHTML = filterDefs.map(f =>
+    `<button class="chip ${f.id === active ? 'active' : ''}" onclick="setFilter('${f.id}')">${f.label}</button>`
+  ).join("");
+}
+
+function setFilter(id) { active = id; buildFilters(); render(); }
+
+buildFilters();
+render();
+</script>
+</body>
+</html>
